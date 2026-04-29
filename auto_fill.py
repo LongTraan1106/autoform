@@ -25,8 +25,13 @@ majors = [
 FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSclkBBL45xBeUo_V3YzNPDNQLxXKQVfXHp6wS4lrRY8Wwym6A/viewform"
 
 # ===== LOAD PREFILL PROFILES =====
-with open("prefill.json", encoding="utf-8") as f:
-    prefill_profiles = json.load(f)
+try:
+    with open("prefill.json", encoding="utf-8") as f:
+        prefill_profiles = json.load(f)
+    if not prefill_profiles:
+        raise ValueError("prefill.json không có profile nào.")
+except (FileNotFoundError, json.JSONDecodeError, ValueError) as e:
+    raise SystemExit(f"Lỗi khi đọc prefill.json: {e}")
 
 # ===== HELPER FUNCTION =====
 def click_with_retry(driver, element, max_retries=3):
