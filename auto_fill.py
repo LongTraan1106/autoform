@@ -5,6 +5,7 @@ from webdriver_manager.chrome import ChromeDriverManager
 import time
 import random
 import unicodedata
+import json
 
 # ===== DATA =====
 names = ["Nguyễn Văn An", "Trần Thị Bích", "Lê Văn Cường", "Phạm Thị Dung", "Hoàng Văn Đông", "Vũ Thị Hoa", "Phan Văn Hùng", "Đặng Thị Hương", "Bùi Văn Nam", "Đỗ Thị Lan", "Hồ Văn Minh", "Ngô Thị Mai", "Dương Văn Hải", "Lý Thị Ngọc", "Trịnh Văn Bình", "Lưu Thị Phương", "Mai Văn Quân", "Đào Thị Thu", "Hà Văn Thắng", "Trương Thị Tuyết", "Nguyễn Thị Kim", "Trần Văn Long", "Lê Thị Hạnh", "Phạm Văn Đức", "Hoàng Thị Yến", "Vũ Văn Thanh", "Phan Thị Thảo", "Đặng Văn Tuấn", "Bùi Thị Linh", "Đỗ Văn Việt", "Hồ Thị Quế", "Ngô Văn Khải", "Dương Thị Trang", "Lý Văn Tùng", "Trịnh Thị Oanh", "Lưu Văn Sơn", "Mai Thị Liên", "Đào Văn Hoàng", "Hà Thị Diệp", "Trương Văn Thái"]
@@ -22,6 +23,15 @@ majors = [
 ]
 
 FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSclkBBL45xBeUo_V3YzNPDNQLxXKQVfXHp6wS4lrRY8Wwym6A/viewform"
+
+# ===== LOAD PREFILL PROFILES =====
+try:
+    with open("prefill.json", encoding="utf-8") as f:
+        prefill_profiles = json.load(f)
+    if not prefill_profiles:
+        raise ValueError("prefill.json không có profile nào.")
+except (FileNotFoundError, json.JSONDecodeError, ValueError) as e:
+    raise SystemExit(f"Lỗi khi đọc prefill.json: {e}")
 
 # ===== HELPER FUNCTION =====
 def click_with_retry(driver, element, max_retries=3):
@@ -46,7 +56,8 @@ driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()))
 
 try:
     for person_name in names:
-        driver.get(FORM_URL)
+        profile = random.choice(prefill_profiles)
+        driver.get(profile["url"])
         time.sleep(2)
 
         name_used = False
@@ -128,6 +139,10 @@ try:
                     # ===== DROPDOWN =====
                     dropdowns = q.find_elements(By.XPATH, './/*[@role="listbox"]')
                     if dropdowns:
+                        # Skip nếu đã được chọn từ prefill
+                        if dropdowns[0].text.strip():
+                            continue
+
                         click_with_retry(driver, dropdowns[0])
                         time.sleep(1)
 
